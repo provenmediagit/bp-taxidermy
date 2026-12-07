@@ -111,6 +111,75 @@
     });
   }
 
+  /* ---------- Hero skull rotation (Bob's own skulls, replaced the 3D bison 2026-12-08) ---------- */
+  const skulls = [...document.querySelectorAll(".skull")];
+  const pN = $("#plate-n"), pName = $("#plate-name"), ticks = $("#plate-ticks");
+  const pad = (n) => String(n).padStart(2, "0");
+  $("#plate-of").textContent = pad(skulls.length);
+  skulls.forEach(() => ticks.appendChild(document.createElement("i")));
+  const tickEls = [...ticks.children];
+  const HOLD = 3.6; // seconds each skull sits in the light
+  let cur = 0, clock = null, heroOn = true;
+  const useGsap = !!window.gsap && !reduce;
+
+  function setTicks(n) { tickEls.forEach((t, i) => t.style.setProperty("--p", i < n ? 1 : 0)); }
+
+  function swapName(n) {
+    const name = skulls[n].dataset.name;
+    if (!useGsap) { pName.textContent = name; pN.textContent = pad(n + 1); return; }
+    gsap.timeline()
+      .to(pName, { yPercent: -110, duration: 0.35, ease: "power3.in" })
+      .add(() => { pName.textContent = name; pN.textContent = pad(n + 1); })
+      .fromTo(pName, { yPercent: 110 }, { yPercent: 0, duration: 0.7, ease: "expo.out" });
+  }
+
+  function show(n) {
+    const a = skulls[cur], b = skulls[n];
+    a.classList.remove("is-on"); b.classList.add("is-on");
+    cur = n;
+    setTicks(n);
+    swapName(n);
+    if (!useGsap) return;
+    // old skull turns away into the dark, the light dips, the next one swings in hot and settles
+    gsap.timeline()
+      .to(a, { rotateY: -38, xPercent: -8, scale: 0.88, opacity: 0, "--b": 0.25, "--bl": "6px", duration: 0.7, ease: "power3.in" }, 0)
+      .set(a, { visibility: "hidden" })
+      .to(".spot", { opacity: 0.25, duration: 0.2, ease: "power1.in" }, 0.3)
+      .fromTo(b, { visibility: "visible", rotateY: 40, xPercent: 8, y: 50, scale: 0.84, opacity: 0, "--b": 2.4, "--bl": "8px" },
+        { rotateY: 0, xPercent: 0, y: 0, scale: 1, opacity: 1, "--b": 1, "--bl": "0px", duration: 1.25, ease: "expo.out" }, 0.4)
+      .to(".spot", { opacity: 1, duration: 0.9, ease: "expo.out" }, 0.48)
+      .fromTo(".rim", { opacity: 0.9 }, { opacity: 0, duration: 1.4, ease: "power2.out" }, 0.45);
+  }
+
+  function run() {
+    // the current tick fills while its skull holds; when it's full, the next skull comes in
+    if (useGsap) {
+      clock = gsap.fromTo(tickEls[cur], { "--p": 0 }, { "--p": 1, duration: HOLD + (cur ? 1.2 : 1.6), ease: "none",
+        onComplete: () => { show((cur + 1) % skulls.length); run(); } });
+      if (!heroOn) clock.pause();
+    }
+  }
+
+  if (skulls.length > 1) {
+    pName.textContent = skulls[0].dataset.name;
+    setTicks(0);
+    // fetch the rest once the page has settled so a swap never lands on a blank
+    addEventListener("load", () => skulls.slice(1).forEach((s) => s.decode && s.decode().catch(() => {})));
+    if (useGsap) {
+      gsap.set(skulls.slice(1), { opacity: 0, visibility: "hidden" });
+      run();
+      new IntersectionObserver(([e]) => {
+        heroOn = e.isIntersecting;
+        if (clock) heroOn ? clock.resume() : clock.pause();
+      }).observe(hero);
+    } else {
+      // no GSAP or reduced motion: a slow crossfade, no swing
+      document.querySelector(".hero-stage").classList.add("fade");
+      setInterval(() => { if (!document.hidden && heroOn) show((cur + 1) % skulls.length); }, 5000);
+      new IntersectionObserver(([e]) => { heroOn = e.isIntersecting; }).observe(hero);
+    }
+  }
+
   /* ---------- Manifesto words ---------- */
   const man = $("#manifesto");
   man.innerHTML = man.textContent.trim().split(/\s+/).map((w) => `<span class="w">${w}</span>`).join(" ");
@@ -195,7 +264,7 @@
   // hero entrance: skull rises into the spotlight, words follow
   // entrance and scroll-exit live on different elements with explicit values, so a
   // ScrollTrigger refresh can never snap the skull back to an invisible start state
-  gsap.fromTo(".skull", { y: 120, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1.4, ease: "expo.out", delay: 0.1 });
+  gsap.fromTo(".skull.is-on", { y: 120, opacity: 0, scale: 0.92 }, { y: 0, opacity: 1, scale: 1, duration: 1.4, ease: "expo.out", delay: 0.1 });
   gsap.from(".hero-copy > *", { y: 40, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.09, delay: 0.25 });
   // hero exit: skull turns away as you scroll into the work
   gsap.fromTo(".skull-exit", { rotateY: 0, y: 0, scale: 1, opacity: 1 }, { rotateY: 28, y: 80, scale: 0.86, opacity: 0.3, ease: "none",

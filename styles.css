@@ -58,10 +58,22 @@ a{color:inherit;text-decoration:none}
 .spot{position:absolute;inset:-10% -20% 0;background:radial-gradient(ellipse 46% 52% at 50% 44%,rgba(255,236,214,.17),rgba(255,236,214,.05) 46%,transparent 70%)}
 .skull-wrap{position:absolute;inset:4% 6% 12%;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .5s var(--ease)}
 .skull-exit{width:100%;height:100%;transform-style:preserve-3d}
-.skull{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 50px 50px rgba(0,0,0,.6)) drop-shadow(0 0 1px rgba(255,255,255,.2))}
-.skull3d{position:absolute;inset:-12% -18%;width:136%;height:124%;opacity:0;pointer-events:none}
-.has3d .skull-wrap{transform:none!important;transition:none}
-.has3d .skull{opacity:0!important;transition:opacity .6s}
+.skull-exit{position:relative}
+/* rotating skulls: stacked, one lit at a time; app.js drives the swap (--b brightness, --bl blur) */
+.skull{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;visibility:hidden;
+  filter:brightness(var(--b,1)) blur(var(--bl,0px)) drop-shadow(0 50px 50px rgba(0,0,0,.6)) drop-shadow(0 0 1px rgba(255,255,255,.2))}
+.skull.is-on{opacity:1;visibility:visible}
+.fade .skull{transition:opacity .9s ease,visibility .9s}
+.rim{position:absolute;inset:6% 4% 10%;opacity:0;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(ellipse 38% 46% at 50% 46%,rgba(255,107,26,.38),rgba(255,107,26,.08) 55%,transparent 72%)}
+.plate{position:absolute;right:2%;bottom:2%;z-index:3;display:flex;flex-direction:column;align-items:flex-end;gap:4px;text-align:right}
+.plate-no{color:var(--muted);text-transform:uppercase;font-size:11px;letter-spacing:.16em}
+.plate-no b{color:var(--blaze);font-weight:500}
+.plate-name{display:block;overflow:hidden;font-family:var(--display);font-weight:900;text-transform:uppercase;font-size:clamp(28px,2.6vw,40px);line-height:1;letter-spacing:.02em}
+.plate-name span{display:inline-block}
+.plate-ticks{display:flex;gap:6px;margin-top:8px}
+.plate-ticks i{position:relative;display:block;width:28px;height:3px;background:var(--line);overflow:hidden}
+.plate-ticks i::after{content:"";position:absolute;inset:0;background:var(--blaze);transform:scaleX(var(--p,0));transform-origin:left}
 .floor{position:absolute;left:18%;right:18%;bottom:6%;height:40px;background:radial-gradient(ellipse at center,rgba(0,0,0,.75),transparent 70%);filter:blur(6px)}
 
 /* marquee */
@@ -188,6 +200,10 @@ fieldset{border:0}
   .nav-links{display:none}
   .hero{grid-template-columns:1fr;padding-top:92px;gap:0}
   .hero-stage{height:52vh;order:-1;margin:0 -10px -20px}
+  .plate{right:16px;bottom:8%}
+  .plate-name{font-size:26px}
+  .plate-ticks i{width:20px}
+  .plate-lbl{display:none}
   .tagapp-grid{grid-template-columns:1fr}
   .tag-col{position:relative;top:0}
 }

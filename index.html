@@ -46,19 +46,32 @@
   <section class="hero" id="hero">
     <div class="hero-copy">
       <p class="eyebrow">Euro mounts. Stevensville, Montana.</p>
-      <h1 class="h-display">Your season,<br>cleaned to<br><em>the bone.</em></h1>
+      <h1 class="h-display">Your trophy,<br>cleaned to<br><em>the bone.</em></h1>
       <p class="lede">Every skull cleaned, degreased and whitened by hand in the Bitterroot. New clients take $25 off their first euro mount.</p>
       <div class="cta-row">
         <a class="btn btn-solid" href="sms:+14065440222"><i class="ph-bold ph-chat-circle-text"></i>Call or text</a>
         <a class="btn btn-line" href="#tag">Price your mount<i class="ph ph-arrow-down-right"></i></a>
       </div>
     </div>
+    <!-- Rotating skulls from Bob's own photos (Bob asked for these instead of the 3D bison, 2026-12-08).
+         No people here: never add customer photos to this rotation. -->
     <div class="hero-stage" aria-hidden="true">
       <div class="spot"></div>
+      <div class="rim"></div>
       <div class="skull-wrap">
-        <div class="skull-exit"><img class="skull" src="img/bison-cut.webp" alt="" width="985" height="1162"></div>
+        <div class="skull-exit">
+          <img class="skull is-on" src="img/bison-cut.webp" data-name="Bison" alt="" width="985" height="1162">
+          <img class="skull" src="img/hero-whitetail.webp" data-name="Whitetail" alt="" width="621" height="901" fetchpriority="low">
+          <img class="skull" src="img/hero-antelope.webp" data-name="Antelope" alt="" width="814" height="1200" fetchpriority="low">
+          <img class="skull" src="img/hero-lingcod.webp" data-name="Lingcod" alt="" width="1024" height="749" fetchpriority="low">
+        </div>
       </div>
       <div class="floor"></div>
+      <div class="plate">
+        <span class="plate-no mono"><span class="plate-lbl">Off the bench </span><b id="plate-n">01</b> / <span id="plate-of">04</span></span>
+        <span class="plate-name"><span id="plate-name">Bison</span></span>
+        <span class="plate-ticks" id="plate-ticks"></span>
+      </div>
     </div>
   </section>
 
@@ -240,9 +253,5 @@
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
 <script src="app.js"></script>
-<script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
-</script>
-<script type="module" src="skull3d.js"></script>
 </body>
 </html>
