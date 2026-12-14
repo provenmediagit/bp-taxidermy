@@ -66,7 +66,7 @@
     });
     const msg = [
       `Hi Bob, drop-off tag #${tagNo} from your website.`,
-      `Animal: ${pick.name}, euro mount.`,
+      `Animal: ${pick.name}, euro cleaning.`,
       `Price on the site: $${now}${isNew ? " (new client, $25 off)" : ""}.`,
       name ? `Name: ${name}.` : "",
       note ? `Note: ${note}.` : "",
